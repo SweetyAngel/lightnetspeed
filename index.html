@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Спидометр скорости света | Лаборатория приколов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* легкий эффект "лабораторного прибора" */
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a0f2a, #03050b);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Orbitron', 'Courier New', monospace;
+            padding: 20px;
+        }
+
+        /* главный блок — стиль научной панели */
+        .scientific-panel {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(10, 20, 35, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            border: 1px solid rgba(0, 255, 255, 0.35);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(0, 255, 255, 0.2);
+            padding: 1.8rem;
+            transition: all 0.2s ease;
+        }
+
+        /* заголовок с мигающей лампой */
+        .header-lab {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            border-bottom: 2px dashed #0ff;
+            padding-bottom: 0.7rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #fff, #0ff, #a0f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 5px #0ff4;
+            font-weight: 700;
+        }
+
+        .badge {
+            background: #111c2c;
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-family: monospace;
+            border: 1px solid cyan;
+            color: cyan;
+            box-shadow: inset 0 0 4px #0ff2, 0 0 4px cyan;
+        }
+
+        /* карта измерений */
+        .speed-container {
+            background: #010a14cc;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin-bottom: 1.8rem;
+            border: 1px solid #0ff5;
+            box-shadow: 0 0 12px rgba(0,255,255,0.2);
+        }
+
+        .speed-readout {
+            text-align: center;
+        }
+
+        .speed-number {
+            font-size: 4.3rem;
+            font-weight: bold;
+            font-family: 'Orbitron', monospace;
+            color: #f0f;
+            text-shadow: 0 0 12px magenta, 0 0 5px cyan;
+            letter-spacing: 4px;
+            background: #00000066;
+            display: inline-block;
+            padding: 0.1rem 1.5rem;
+            border-radius: 70px;
+            backdrop-filter: blur(4px);
+        }
+
+        .speed-unit {
+            font-size: 1.7rem;
+            color: #0ff;
+            margin-left: 12px;
+        }
+
+        .desc {
+            font-size: 1rem;
+            color: #bbf;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .c-value {
+            font-size: 1rem;
+            background: #0a142e;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 12px;
+            color: #9cf;
+        }
+
+        /* панель управления (кнопка и контакты) */
+        .action-area {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0 20px;
+        }
+
+        .glow-button {
+            background: linear-gradient(95deg, #1a2a4f, #0a0f2a);
+            border: 2px solid #0ff;
+            color: #0ff;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-family: monospace;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 0 8px cyan;
+            backdrop-filter: blur(5px);
+        }
+
+        .glow-button:hover {
+            background: #0ff22a;
+            background: linear-gradient(145deg, #0ff, #2af);
+            color: #010101;
+            border-color: white;
+            box-shadow: 0 0 22px cyan;
+            transform: scale(0.98);
+            cursor: pointer;
+        }
+
+        .glow-button:active {
+            transform: scale(0.96);
+        }
+
+        /* история измерений */
+        .history-section {
+            background: #020c17aa;
+            border-radius: 1.5rem;
+            padding: 0.8rem 1rem;
+            margin: 20px 0 18px;
+            border-left: 6px solid #ff44ee;
+        }
+
+        .history-title {
+            display: flex;
+            gap: 15px;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .history-title span {
+            color: cyan;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .clear-history {
+            background: none;
+            border: 1px solid #f66;
+            color: #faa;
+            border-radius: 40px;
+            padding: 4px 12px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: 0.2s;
+        }
+
+        .clear-history:hover {
+            background: #f66c;
+            color: white;
+            border-color: red;
+        }
+
+        #historyList {
+            list-style: none;
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #bbf;
+        }
+
+        #historyList li {
+            background: #001e2e55;
+            margin: 6px 0;
+            padding: 6px 12px;
+            border-radius: 30px;
+            border-left: 3px solid #0ff;
+            backdrop-filter: blur(2px);
+        }
+
+        /* блок контактов и дизайн */
+        .contact-block {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #0ff4;
+            font-size: 0.9rem;
+        }
+
+        .contact-links {
+            display: flex;
+            gap: 18px;
+        }
+
+        .contact-links a, .contact-links span {
+            color: #aaf;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+            background: #00000055;
+            padding: 4px 12px;
+            border-radius: 50px;
+            backdrop-filter: blur(2px);
+        }
+
+        .contact-links a:hover {
+            color: white;
+            text-shadow: 0 0 6px cyan;
+            background: #0ff3;
+        }
+
+        .footer-quote {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            text-align: right;
+        }
+
+        /* статус измерения */
+        .status-msg {
+            font-size: 0.85rem;
+            text-align: center;
+            margin: 5px 0;
+            color: #afa;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; text-shadow: 0 0 0px cyan;}
+            100% { opacity: 1; text-shadow: 0 0 8px cyan;}
+        }
+    </style>
+</head>
+<body>
+
+<div class="scientific-panel">
+    <div class="header-lab">
+        <h1>⚡ LUX METER ⚡</h1>
+        <div class="badge">🔬 c = 299 792 458 m/s</div>
+    </div>
+
+    <div class="speed-container">
+        <div class="speed-readout">
+            <div class="speed-number" id="lightSpeedValue">299 792 458</div>
+            <span class="speed-unit">м/с</span>
+            <div class="desc">✨ СКОРОСТЬ СВЕТА ✨<br> (вакуум, эталонная)</div>
+            <div class="c-value">📡 Постоянная Максвелла | Фарадей-константа эфира</div>
+        </div>
+    </div>
+
+    <!-- визуальный измеритель "реального замера" с юмором -->
+    <div class="action-area">
+        <button class="glow-button" id="measureBtn">🔆 ИЗМЕРИТЬ СВЕТ 🔆</button>
+    </div>
+
+    <!-- статус-сообщения для фана -->
+    <div id="statusMsg" class="status-msg">🌀 Готов к измерению фотонного потока...</div>
+
+    <!-- история "замеров" скорости света -->
+    <div class="history-section">
+        <div class="history-title">
+            <span>📜 ЖУРНАЛ ИЗМЕРЕНИЙ (ЛАБОРАТОРНЫЙ)</span>
+            <button class="clear-history" id="clearHistoryBtn">🧹 Очистить журнал</button>
+        </div>
+        <ul id="historyList">
+            <li style="opacity:0.7;">✨ Первый запуск — жми кнопку!</li>
+        </ul>
+    </div>
+
+    <!-- контакты и прикольный дизайн -->
+    <div class="contact-block">
+        <div class="contact-links">
+            <span>📧 light@speed.fun</span>
+            <a href="#" id="fakeContactBtn" style="cursor:pointer;">💬 PhotonChat</a>
+            <span>🐦 @c_speed_lab</span>
+        </div>
+        <div class="footer-quote">
+            ⚛️ "Свет бежит быстрее, чем интернет в деревне" © Лаборатория приколов
+        </div>
+    </div>
+</div>
+
+<script>
+    // === Physics FUN: постоянная скорость света в вакууме (точное значение) ===
+    const SPEED_OF_LIGHT_MS = 299792458;  // м/с
+    // но в прикол: мы будем "измерять" скорость света с небольшими погрешностями (юмор)
+    // при каждом измерении генерируется значение, которое колеблется около константы
+    // но с квантовыми флуктуациями и эффектом "наблюдателя"
+    
+    // Дополнительный эффект: задержка-измерение (имитация научного прибора)
+    // Также сохраняем историю до 12 записей
+    
+    let measurementsHistory = [];   // храним строки для вывода
+    
+    // Элементы DOM
+    const lightSpeedSpan = document.getElementById('lightSpeedValue');
+    const measureBtn = document.getElementById('measureBtn');
+    const historyListEl = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const statusMsgDiv = document.getElementById('statusMsg');
+    
+    // Функция для форматирования числа с пробелами между разрядами (миллионы/тысячи)
+    function formatNumberWithSpaces(num) {
+        // num - целое число (скорость)
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+    
+    // Генерирует "измеренную" скорость света с научно-пранковским уклоном
+    // Возвращает объект: { speed: int, comment: string }
+    function generateMeasuredLightSpeed() {
+        // базовая точность - плюс-минус квантовые возмущения (в пределах 0.0003% юмор)
+        // но иногда происходит эффект "замедления" в среде или "эффект чихания физика"
+        const randomFactor = Math.random();
+        let measured;
+        let comment = "";
+        
+        // Вероятностные сценарии (приколы)
+        if (randomFactor < 0.05) {
+            // 5% шанс — "эффект преломления в мемной атмосфере" — заниженное значение
+            measured = Math.floor(SPEED_OF_LIGHT_MS * (0.92 + Math.random() * 0.05));
+            comment = "🌫️ Преломление в ноосфере! Свет чуть медленнее...";
+        } 
+        else if (randomFactor < 0.1) {
+            // 5% шанс — "гиперпрыжок" — выше скорости света (нарушение физики, шутка)
+            measured = Math.floor(SPEED_OF_LIGHT_MS * (1.001 + Math.random() * 0.008));
+            comment = "🚀 ОГО! Квантовый туннель! Сверхсветовой всплеск! (шутка)";
+        }
+        else if (randomFactor < 0.2) {
+            // 10% шанс — идеально точное значение (лазерная калибровка)
+            measured = SPEED_OF_LIGHT_MS;
+            comment = "🎯 Идеальная калибровка! Скорость света в вакууме!";
+        }
+        else {
+            // стандартное измерение с микро-флуктуациями (± 0.00006% ~ ±180 м/с, но сделаем забавнее)
+            const variation = Math.floor((Math.random() - 0.5) * 420); // от -210 до +210 м/с
+            measured = SPEED_OF_LIGHT_MS + variation;
+            if (variation > 0) comment = "📈 Легкое гравитационное линзирование: + энтузиазм";
+            else if (variation < 0) comment = "📉 Влияние тёмной материи: микрозамедление";
+            else comment = "🔬 Лабораторная стабильность: абсолютный ноль погрешности";
+        }
+        
+        // гарантируем что скорость положительная (по приколу) но если обгонит — все ок.
+        if (measured <= 0) measured = SPEED_OF_LIGHT_MS;
+        
+        // дополнительный стиль: иногда добавляем измерительный статус с задержкой ? нет, тут просто генерация
+        
+        return { speed: measured, comment: comment };
+    }
+    
+    // Эффект "измерения" с анимацией и задержкой (имитация работы спектрометра)
+    function performMeasurement() {
+        // блокируем кнопку на время измерения
+        measureBtn.disabled = true;
+        measureBtn.style.opacity = "0.7";
+        measureBtn.textContent = "🔬 ИЗМЕРЕНИЕ... ⏳";
+        statusMsgDiv.innerHTML = "🌈 Калибровка фотонов... Подождите, свет летит...";
+        
+        // добавим визуальный эффект: мерцание значения
+        lightSpeedSpan.style.animation = "pulse 0.4s ease 2";
+        
+        // Имитация времени замера (от 600 до 1100 мс) — в стиле научного прибора
+        const measureDelay = 700 + Math.random() * 500;
+        
+        setTimeout(() => {
+            // получаем измерение
+            const { speed, comment } = generateMeasuredLightSpeed();
+            // обновляем главный циферблат
+            lightSpeedSpan.innerText = formatNumberWithSpaces(speed);
+            
+            // формируем запись для истории с временной меткой
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute:'2-digit', second:'2-digit' });
+            
+            // создаем красивую строку истории
+            let historyEntry = `⚡ ${timeString} → ${formatNumberWithSpaces(speed)} м/с  |  ${comment}`;
+            if (speed === SPEED_OF_LIGHT_MS) {
+                historyEntry = `🏆 ${timeString} → ${formatNumberWithSpaces(speed)} м/с  |  ★ ТОЧНОЕ ЗНАЧЕНИЕ! ★ ${comment}`;
+            } else if (speed > SPEED_OF_LIGHT_MS + 1000) {
+                historyEntry = `💥 ${timeString} → ${formatNumberWithSpaces(speed)} м/с  |  ❗ АНОМАЛИЯ! ${comment}`;
+            } else if (speed < SPEED_OF_LIGHT_MS - 1000) {
+                historyEntry = `🐢 ${timeString} → ${formatNumberWithSpaces(speed)} м/с  |  🧪 Эффект "медленного света"! ${comment}`;
+            } else {
+                historyEntry = `🔆 ${timeString} → ${formatNumberWithSpaces(speed)} м/с  |  ${comment}`;
+            }
+            
+            // добавляем в начало массива (свежие сверху)
+            measurementsHistory.unshift(historyEntry);
+            // Ограничим историю 15 записями (чтобы не засорять)
+            if (measurementsHistory.length > 15) measurementsHistory.pop();
+            
+            // обновляем отображение списка
+            renderHistory();
+            
+            // статусное сообщение с оттенком юмора
+            let funnyStatus = "";
+            if (speed === SPEED_OF_LIGHT_MS) funnyStatus = "✅ Эталон подтверждён! Максвелл гордится.";
+            else if (speed > SPEED_OF_LIGHT_MS) funnyStatus = "⚠️ Внимание! Эйнштейн нервничает. Сверхсветовая частица?";
+            else funnyStatus = "📡 Скорость измерена. Помните: свет — чемпион вселенной!";
+            statusMsgDiv.innerHTML = `🎉 Измерение завершено! ${comment.substring(0, 70)} ${funnyStatus}`;
+            
+            // восстанавливаем кнопку
+            measureBtn.disabled = false;
+            measureBtn.style.opacity = "1";
+            measureBtn.textContent = "🔆 ИЗМЕРИТЬ СВЕТ 🔆";
+            
+            // убираем анимацию через таймаут
+            setTimeout(() => {
+                if(lightSpeedSpan.style.animation) lightSpeedSpan.style.animation = "";
+            }, 500);
+        }, measureDelay);
+    }
+    
+    // отрисовка истории
+    function renderHistory() {
+        historyListEl.innerHTML = "";
+        if (measurementsHistory.length === 0) {
+            const emptyLi = document.createElement('li');
+            emptyLi.textContent = "🧪 Нет измерений. Нажмите «ИЗМЕРИТЬ СВЕТ»!";
+            emptyLi.style.opacity = "0.7";
+            historyListEl.appendChild(emptyLi);
+            return;
+        }
+        
+        for (let entry of measurementsHistory) {
+            const li = document.createElement('li');
+            li.textContent = entry;
+            // добавим небольшую стилизацию под лог
+            historyListEl.appendChild(li);
+        }
+        // автоскролл вниз? нет, сверху новые - оставляем как есть
+    }
+    
+    // Очистка всей истории
+    function clearHistory() {
+        measurementsHistory = [];
+        renderHistory();
+        statusMsgDiv.innerHTML = "🧽 Журнал очищен. Можно проводить новые опыты со светом!";
+        // но значение скорости не трогаем, оставляем последнее или эталон? 
+        // для эстетики сделаем сброс на константу (не обязательно, но весело)
+        lightSpeedSpan.innerText = formatNumberWithSpaces(SPEED_OF_LIGHT_MS);
+        // добавим запись в историю о чистке
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('ru-RU');
+        measurementsHistory.unshift(`🧹 ${timeString} — История очищена. Новый эксперимент!`);
+        renderHistory();
+        setTimeout(() => {
+            statusMsgDiv.innerHTML = "🌀 Готов к новым замерам! Свет ждёт твоего нажатия.";
+        }, 1800);
+    }
+    
+    // Инициализация дополнительного контакта (alert с юмором)
+    function setupContactJokes() {
+        const fakeContact = document.getElementById('fakeContactBtn');
+        if (fakeContact) {
+            fakeContact.addEventListener('click', (e) => {
+                e.preventDefault();
+                alert("📞 PhotonChat (голосовая связь со скоростью света) \n➡️ Ваше сообщение дойдет до адресата быстрее, чем вы моргнёте! \n(но это всего лишь демо-панель, отправьте лучше мыслеформу)");
+            });
+        }
+        // дополнительный эффект: клик на почту? (необязательно)
+        const emailSpan = document.querySelector('.contact-links span:first-child');
+        if(emailSpan) {
+            emailSpan.style.cursor = "pointer";
+            emailSpan.addEventListener('click', () => {
+                navigator.clipboard?.writeText("light@speed.fun").then(() => {
+                    statusMsgDiv.innerHTML = "📋 E-mail скопирован! Отправьте гипотетический фотон в почтовый ящик.";
+                }).catch(()=>{});
+            });
+        }
+    }
+    
+    // Добавим демо-стартовые прикольные инициализирующие записи (покажем, что лаборатория живая)
+    function initDemoHistory() {
+        // добавим пару "фейковых" исторических замеров для красоты
+        const demoEntries = [
+            `🏁 ${new Date(Date.now() - 3600000).toLocaleTimeString('ru-RU')} → 299 792 450 м/с  |  🌟 Рекорд близок к эталону (флуктуация вакуума)`,
+            `📡 ${new Date(Date.now() - 1800000).toLocaleTimeString('ru-RU')} → 299 792 461 м/с  |  🔆 Эффект Доплера на лабораторной установке`
+        ];
+        measurementsHistory.push(...demoEntries);
+        renderHistory();
+        lightSpeedSpan.innerText = formatNumberWithSpaces(SPEED_OF_LIGHT_MS);
+        statusMsgDiv.innerHTML = "🟢 Лаборатория готова. Измеряй скорость света с улыбкой!";
+    }
+    
+    // обработчики событий
+    measureBtn.addEventListener('click', performMeasurement);
+    clearHistoryBtn.addEventListener('click', clearHistory);
+    
+    // старт
+    initDemoHistory();
+    setupContactJokes();
+    
+    // дополнительный ресет анимации по клику на карточку (чисто эстетика)
+    const speedContainer = document.querySelector('.speed-container');
+    if(speedContainer) {
+        speedContainer.addEventListener('dblclick', () => {
+            lightSpeedSpan.style.transform = "scale(1.02)";
+            setTimeout(() => lightSpeedSpan.style.transform = "", 200);
+            statusMsgDiv.innerHTML = "👾 Двойной клик по датчику — квантовое наблюдение не изменило скорость.";
+        });
+    }
+    
+    // Имитация эффекта "измерение уже при загрузке, но тихо" не требуется.
+    // финальный штрих: заголовок с таймером секундомера нет, всё.
+    console.log("Лаборатория скорости света запущена | Веселый спидиметр");
+</script>
+</body>
+  </html>
